@@ -239,8 +239,8 @@ export default {
             inStock: 0,
             outStock: 0,
             genderFilter: [
-                {key: "MEN", label: "Men", clicked: false},
-                {key: "WOMEN", label: "Women", clicked: false},
+                {key: "MALE", label: "Men", clicked: false},
+                {key: "FEMALE", label: "Women", clicked: false},
                 {key: "BOY", label: "Boy", clicked: false},
                 {key: "GIRL", label: "Girl", clicked: false},
                 {key: "UNISEX", label: "Unisex", clicked: false},

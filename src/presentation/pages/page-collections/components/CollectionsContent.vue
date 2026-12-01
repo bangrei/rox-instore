@@ -321,8 +321,8 @@ export default {
     parentCategories(){
       // return this.mapProductCategories();
       return [
-        {name: "Men", isGender: true, onSale: false, genders: ["MEN","BOY"]},
-        {name: "Women", isGender: true, onSale: false, genders: ["WOMEN","GIRL"]},
+        {name: "Men", isGender: true, onSale: false, genders: ["MALE","BOY"]},
+        {name: "Women", isGender: true, onSale: false, genders: ["FEMALE","GIRL"]},
         {name: "Hike", isGender: false, onSale: false},
         {name: "Ride", isGender: false, onSale: false},
         {name: "Camp", isGender: false, onSale: false},
@@ -673,6 +673,7 @@ export default {
             colors
           }
         }
+        console.log(params);
         this.isFetching = true;
         const res = await productService.retrieveProductsList(params);
         let productsList = (res?.products || []).map((prd) => {
