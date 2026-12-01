@@ -43,7 +43,7 @@
           :stockOut="outStock"
           :genders="selectedGenders"
           :colors="selectedColors"
-          :colorsList="colorsList"
+          :colorsList="colorScheme"
           :availableColors="availableColors"
           :hideGenders="hideGenders"
         >
@@ -135,7 +135,7 @@
             :collectionName="collectionName"
             :genders="selectedGenders"
             :colors="selectedColors"
-            :colorsList="colorsList"
+            :colorsList="colorScheme"
             :availableColors="availableColors"
             :hideGenders="hideGenders"
           >
@@ -297,7 +297,22 @@ export default {
       selectedParentCategory: "",
       showDesktopFilter: false,
       colorsList: [],
-      availableColors: []
+      availableColors: [],
+      colorScheme: [
+        {name: "Black", code: "#000000", isMulti: false},
+        {name: "Blue", code: "#0000FF", isMulti: false},
+        {name: "Brown", code: "#A52A2A", isMulti: false},
+        {name: "Green", code: "#329032fc", isMulti: false},
+        {name: "Grey", code: "#808080", isMulti: false},
+        {name: "Orange", code: "#FFA500", isMulti: false},
+        {name: "Pink", code: "#FFC0CB", isMulti: false},
+        {name: "Purple", code: "#800080", isMulti: false},
+        {name: "Red", code: "#FF0000", isMulti: false},
+        {name: "Silver", code: "#C0C0C0", isMulti: false},
+        {name: "White", code: "#FFFFFF", isMulti: false},
+        {name: "Yellow", code: "#FFFF00", isMulti: false},
+        {name: "Multi", code: "#00FFFF", isMulti: true},
+      ]
     };
   },
   watch: {
@@ -668,12 +683,17 @@ export default {
           }
         }
         if(!isEmpty(colors)){
-          params = {
-            ...params,
-            colors
+          let hasMultiColors = colors?.some((c) => c.toLowerCase() == "multi");
+          if(hasMultiColors){
+            colors = colors?.filter((c) => c.toLowerCase() != "multi");
+            let excludeColors = this.colorScheme?.filter((c) => c.name.toLowerCase() != "multi")?.map((c) => c.name);
+            if(colors?.length > 0){
+              excludeColors = excludeColors?.filter((c) => !colors.includes(c));
+            }
+            params = {...params, excludeColors}
           }
+          params = {...params, colors}
         }
-        console.log(params);
         this.isFetching = true;
         const res = await productService.retrieveProductsList(params);
         let productsList = (res?.products || []).map((prd) => {

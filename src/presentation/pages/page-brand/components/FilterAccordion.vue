@@ -10,7 +10,7 @@
                 </div>
                 <button v-if="isDesktop" @click="emitFiltered">Find</button>
             </base-accordion>
-            <base-accordion v-if="categoriesFilter.length" ref="accordionCategories" accordion-title="Category" accordion-dark-header="true">
+            <base-accordion v-if="categoriesFilter.length" ref="accordionCategories" accordion-title="Product Type" accordion-dark-header="true">
                 <div class="checkbox-wrapper">
                     <div class="checkbox" v-for="(c, i) in categoriesFilter" :key="c.name">
                         <input type="checkbox" :checked="c.clicked" v-model="c.clicked" @click="toggleFilterCategory(i)">
@@ -29,10 +29,11 @@
                 <button v-if="isDesktop" @click="emitFiltered">Find</button>
             </base-accordion>
             <base-accordion v-if="colorOptions.length" ref="accordionColors" accordion-title="Color" accordion-dark-header="true">
-                <div class="checkbox-wrapper grid">
-                    <div :class="['checkbox', {'unselectable': c.enabled != true}]" v-for="c in colorOptions" :key="c.key">
+                <div class="checkbox-wrapper color-grid">
+                    <div :data-color="c.name" :class="['checkbox', {'unselectable': c.enabled != true}]" v-for="c in colorOptions" :key="c.key">
                         <input type="checkbox" :disabled="c.enabled != true" :checked="c.clicked" v-model="c.clicked" @click="toggleFilterColor(c.name)">
-                        <span class="checkbox-label">{{ c.name }}</span>
+                        <span v-if="c.isMulti" class="checkbox-color multi-color"></span>
+                        <span v-else class="checkbox-color" :style="{'background-color': c.code}"></span>
                     </div>
                 </div>
                 <button v-if="isDesktop" @click="emitFiltered">Find</button>
@@ -257,8 +258,9 @@ export default {
             return this.collectionType == 'category'
         },
         colorsAvailability(){
-            if(this.colorOptions?.some((s) => s.clicked)) return this.initialAvailableColors;
-            return this.availableColors
+            return this.colorsList?.map((c) => c.name);
+            // if(this.colorOptions?.some((s) => s.clicked)) return this.initialAvailableColors;
+            // return this.availableColors
         },
         showGenders(){
             return !this.hideGenders && this.genderFilter.length > 0;
@@ -350,14 +352,14 @@ export default {
                 let currentColors = Array.from(new Set([...this.colors, ...this.selectedColors]));
                 let hasDisabled = false;
                 let hasClicked = false;
-                this.colorOptions = this.colorsList.map((cname) => {
-                    const enabled = this.colorsAvailability?.map((c) => c?.toLowerCase()).includes(cname?.toLowerCase()) ? true : false;
-                    const clicked = currentColors?.map((c) => c?.toLowerCase())?.includes(cname?.toLowerCase()) ? true : false;
+                this.colorOptions = this.colorsList.map((color) => {
+                    const enabled = this.colorsAvailability?.map((c) => c?.toLowerCase()).includes(color.name?.toLowerCase()) ? true : false;
+                    const clicked = currentColors?.map((c) => c?.toLowerCase())?.includes(color.name?.toLowerCase()) ? true : false;
                     if(clicked) hasClicked = true;
                     if(!enabled) hasDisabled = true;
                     return {
-                        key: cname.split(' ').join('_'),
-                        name: cname,
+                        ...color,
+                        key: color.name.split(' ').join('_'),
                         clicked: enabled ? clicked : false,
                         enabled: hasClicked ? true : enabled
                     }
@@ -544,13 +546,13 @@ export default {
         initColors(){
             this.selectedColors = this.colors;
             let hasDisabled = false;
-            this.colorOptions = this.colorsList.map((cname) => {
-                const enabled = this.colorsAvailability?.map((c) => c?.toLowerCase()).includes(cname?.toLowerCase()) ? true : false;
+            this.colorOptions = this.colorsList.map((color) => {
+                const enabled = this.colorsAvailability?.map((c) => c?.toLowerCase()).includes(color.name?.toLowerCase()) ? true : false;
                 if(!enabled) hasDisabled = true;
                 return {
-                    key: cname.split(' ').join('_'),
-                    name: cname,
-                    clicked: enabled ? (this.selectedColors?.map((c) => c?.toLowerCase())?.includes(cname?.toLowerCase()) ? true : false) : false,
+                    ...color,
+                    key: color.name.split(' ').join('_'),
+                    clicked: enabled ? (this.selectedColors?.map((c) => c?.toLowerCase())?.includes(color.name?.toLowerCase()) ? true : false) : false,
                     enabled: enabled
                 }
             })
@@ -688,6 +690,41 @@ export default {
             max-height: 250px;
             overflow: hidden;
             overflow-y: auto;
+            &:is(.color-grid){
+                display: flex;
+                flex-direction: row !important;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                .checkbox-color {
+                    min-width: 35px;
+                    min-height: 35px;
+                    max-width: 35px;
+                    max-height: 35px;
+                    border-radius: 50%;
+                    overflow: hidden;
+                    display: inline-block;
+                    border: 1px solid $secondary-color-20;
+                    &:is(.multi-color) {
+                        background: linear-gradient(90deg, #de0404 25%, #c33737 25%, #e8f075 50%, #c1b50f 50%, #85dceb 75%, #99ebc3 75%, #1fa4a2 100%);
+                        background-size: 35px 35px;
+                    }
+                    &::before {
+                        content: "" !important;
+                        min-width: inherit;
+                        min-height: inherit;
+                        max-width: inherit;
+                        max-height: inherit;
+                        border-radius:inherit;
+                        background: inherit;
+                    }
+                }
+                input[type="checkbox"]:is(:checked) + .checkbox-color {
+                    border-color: $main-blue;
+                    box-shadow: 0px 0px 0px 2px $main-blue;
+                    -webkit-box-shadow: 0px 0px 0px 2px $main-blue;
+                }
+            }
             &:is(.grid){
                 display: grid;
                 grid-template-columns: 1fr 1fr;
