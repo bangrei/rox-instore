@@ -691,23 +691,21 @@ export default {
             overflow: hidden;
             overflow-y: auto;
             &:is(.color-grid){
-                display: flex;
-                flex-direction: row !important;
-                justify-content: space-between;
-                flex-wrap: wrap;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
                 gap: 10px;
                 .checkbox-color {
-                    min-width: 35px;
-                    min-height: 35px;
-                    max-width: 35px;
-                    max-height: 35px;
+                    min-width: 30px;
+                    min-height: 30px;
+                    max-width: 30px;
+                    max-height: 30px;
                     border-radius: 50%;
                     overflow: hidden;
                     display: inline-block;
                     border: 1px solid $secondary-color-20;
                     &:is(.multi-color) {
                         background: linear-gradient(90deg, #de0404 25%, #c33737 25%, #e8f075 50%, #c1b50f 50%, #85dceb 75%, #99ebc3 75%, #1fa4a2 100%);
-                        background-size: 35px 35px;
+                        background-size: 30px 30px;
                     }
                     &::before {
                         content: "" !important;
